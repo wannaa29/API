@@ -2,14 +2,15 @@ import crud
 import models
 import schemas
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from database import SessionLocal, engine
 
 # Buat tabel database
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="API Karyawan", version="1.0.0")
+app = FastAPI(title="API ETA Karawang", version="1.0.0")
 
 
 # Dependency
@@ -67,11 +68,22 @@ def delete_karyawan(karyawan_id: int, db: Session = Depends(get_db)):
 #####################################################################################
 
 
-@app.post("/inventaris/", response_model=schemas.Inventaris, status_code=201)
+@app.post(
+    "/inventaris/",
+    response_model=schemas.Inventaris,
+    status_code=status.HTTP_201_CREATED,
+)
 def create_inventaris(
     inventaris: schemas.InventarisCreate, db: Session = Depends(get_db)
 ):
-    return crud.create_inventaris(db=db, inventaris=inventaris)
+    try:
+        return crud.create_inventaris(db=db, inventaris=inventaris)
+    except IntegrityError:
+        # Tangkap error jika nomor seri sudah ada
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Nomor seri sudah ada. Gunakan nomor seri yang berbeda.",
+        )
 
 
 @app.get("/inventaris/", response_model=list[schemas.Inventaris])

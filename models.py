@@ -54,7 +54,7 @@ class Inventaris(Base):
     kategori = Column(String(100), nullable=False)  # e.g., Komputer, Telepon, Meja
     merk = Column(String(100))
     model = Column(String(100))
-    nomor_seri = Column(String(100), unique=True, index=True)
+    nomor_seri = Column(String(100), unique=False, index=True)
     karyawan_id = Column(
         Integer, ForeignKey("karyawans.id"), nullable=True
     )  # Bisa null jika belum dipakai
