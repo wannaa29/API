@@ -118,3 +118,63 @@ def update_inventaris(
 def delete_inventaris(inventaris_id: int, db: Session = Depends(get_db)):
     crud.delete_inventaris(db, inventaris_id=inventaris_id)
     return {"message": "Inventaris berhasil dihapus"}
+
+
+@app.post(
+    "/dokter/", response_model=schemas.Dokter, status_code=status.HTTP_201_CREATED
+)
+def create_dokter(dokter: schemas.DokterCreate, db: Session = Depends(get_db)):
+    return crud.create_dokter(db=db, dokter=dokter)
+
+
+@app.get("/dokter/", response_model=list[schemas.Dokter])
+def read_dokters(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    dokters = crud.get_dokters(db, skip=skip, limit=limit)
+    return dokters
+
+
+@app.get("/dokter/{dokter_id}", response_model=schemas.Dokter)
+def read_dokter(dokter_id: int, db: Session = Depends(get_db)):
+    db_dokter = crud.get_dokter(db, dokter_id=dokter_id)
+    if db_dokter is None:
+        raise HTTPException(status_code=404, detail="Dokter tidak ditemukan")
+    return db_dokter
+
+
+@app.delete("/dokter/{dokter_id}")
+def delete_dokter(dokter_id: int, db: Session = Depends(get_db)):
+    crud.delete_dokter(db, dokter_id=dokter_id)
+    return {"message": "Dokter berhasil dihapus"}
+
+
+# --- Endpoint untuk Jadwal (TAMBAHKAN INI) ---
+@app.post(
+    "/jadwal/", response_model=schemas.Jadwal, status_code=status.HTTP_201_CREATED
+)
+def create_jadwal(jadwal: schemas.JadwalCreate, db: Session = Depends(get_db)):
+    db_jadwal = crud.create_jadwal(db=db, jadwal=jadwal)
+    if db_jadwal is None:
+        raise HTTPException(
+            status_code=400, detail="Dokter dengan ID tersebut tidak ditemukan."
+        )
+    return db_jadwal
+
+
+@app.get("/jadwal/", response_model=list[schemas.Jadwal])
+def read_jadwals(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    jadwals = crud.get_jadwals(db, skip=skip, limit=limit)
+    return jadwals
+
+
+@app.get("/jadwal/{jadwal_id}", response_model=schemas.Jadwal)
+def read_jadwal(jadwal_id: int, db: Session = Depends(get_db)):
+    db_jadwal = crud.get_jadwal(db, jadwal_id=jadwal_id)
+    if db_jadwal is None:
+        raise HTTPException(status_code=404, detail="Jadwal tidak ditemukan")
+    return db_jadwal
+
+
+@app.delete("/jadwal/{jadwal_id}")
+def delete_jadwal(jadwal_id: int, db: Session = Depends(get_db)):
+    crud.delete_jadwal(db, jadwal_id=jadwal_id)
+    return {"message": "Jadwal berhasil dihapus"}

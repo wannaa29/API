@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, Enum, ForeignKey
+from sqlalchemy import Column, Integer, String, Date, Enum, ForeignKey, Time
 from database import Base
 import enum
 from sqlalchemy.orm import relationship
@@ -51,16 +51,66 @@ class Inventaris(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     nama_alat = Column(String(200), nullable=False)
-    kategori = Column(String(100), nullable=False)  # e.g., Komputer, Telepon, Meja
+    kategori = Column(String(100), nullable=False)
     merk = Column(String(100))
     model = Column(String(100))
     nomor_seri = Column(String(100), unique=False, index=True)
-    karyawan_id = Column(
-        Integer, ForeignKey("karyawans.id"), nullable=True
-    )  # Bisa null jika belum dipakai
+    karyawan_id = Column(Integer, ForeignKey("karyawans.id"), nullable=True)
     tanggal_pembelian = Column(Date)
     kondisi = Column(Enum(KondisiEnum), default=KondisiEnum.BAIK)
     status = Column(Enum(StatusInventarisEnum), default=StatusInventarisEnum.TERSEDIA)
 
-    # Buat relasi agar mudah mengakses data karyawan dari objek inventaris
     pemilik = relationship("Karyawan", backref="alat_inventaris")
+
+
+##############################################################################
+##############################################################################
+
+
+class SpesialisEnum(str, enum.Enum):
+    PENYAKIT_DALAM = "Penyakit Dalam"
+    OBGYN = "Obgyn"
+    BEDAH = "Bedah"
+    SARAF = "Saraf"
+    PARU = "Paru"
+    ORTHOPEDI = "Orthopedi"
+    LABORATORIUM = "Laboratorium"
+    RADIOLOGI = "Radiologi"
+    ANASTESI = "Anastesi"
+    ANAK = "Anak"
+    BEDAH_SYARAF = "Bedah Syaraf"
+
+
+class HariEnum(str, enum.Enum):
+    SENIN = "senin"
+    SELASA = "selasa"
+    RABU = "rabu"
+    KAMIS = "kamis"
+    JUMAT = "jumat"
+    SABTU = "sabtu"
+
+
+class Dokter(Base):
+    __tablename__ = "dokters"
+
+    id = Column(Integer, primary_key=True, index=True)
+    nama = Column(String(100), nullable=False)
+    spesialis = Column(Enum(SpesialisEnum), nullable=False)
+
+    # Relasi untuk melihat jadwal dari objek dokter
+    jadwal_praktek = relationship(
+        "Jadwal", back_populates="dokter", cascade="all, delete-orphan"
+    )
+
+
+class Jadwal(Base):
+    __tablename__ = "jadwals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    dokter_id = Column(Integer, ForeignKey("dokters.id"), nullable=False)
+    hari = Column(Enum(HariEnum), nullable=False)
+    jam_mulai = Column(Time, nullable=False)
+    jam_selesai = Column(Time, nullable=False)
+
+    # Relasi untuk mengakses data dokter dari objek jadwal
+    dokter = relationship("Dokter", back_populates="jadwal_praktek")

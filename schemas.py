@@ -1,7 +1,14 @@
 from pydantic import BaseModel, EmailStr
-from datetime import date
+from datetime import date, time
 from typing import Optional, List
-from models import JenisKelaminEnum, StatusEnum, KondisiEnum, StatusInventarisEnum
+from models import (
+    JenisKelaminEnum,
+    StatusEnum,
+    KondisiEnum,
+    StatusInventarisEnum,
+    SpesialisEnum,
+    HariEnum,
+)
 
 
 # Base schema
@@ -55,6 +62,45 @@ class Inventaris(InventarisBase):
     id: int
     # Gunakan nested schema untuk menampilkan detail karyawan
     pemilik: Optional[Karyawan] = None
+
+    class Config:
+        from_attributes = True
+
+
+class DokterBase(BaseModel):
+    nama: str
+    spesialis: SpesialisEnum
+
+
+class DokterCreate(DokterBase):
+    pass
+
+
+class Dokter(DokterBase):
+    id: int
+
+    # Response bisa menyertakan daftar jadwal jika diperlukan
+    # jadwal_praktek: List[Jadwal] = []
+    class Config:
+        from_attributes = True
+
+
+# --- Schema untuk Jadwal (TAMBAHKAN INI) ---
+class JadwalBase(BaseModel):
+    dokter_id: int
+    hari: HariEnum
+    jam_mulai: time
+    jam_selesai: time
+
+
+class JadwalCreate(JadwalBase):
+    pass
+
+
+class Jadwal(JadwalBase):
+    id: int
+    # Menyertakan data dokter pemilik jadwal
+    dokter: Dokter
 
     class Config:
         from_attributes = True
