@@ -6,12 +6,27 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from database import SessionLocal, engine
-
+from fastapi.middleware.cors import CORSMiddleware
 # Buat tabel database
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="API ETA Karawang", version="1.0.0")
 
+# CORS (boleh dihapus kalau tidak perlu)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/")
+def home():
+    return {"message": "API FastAPI berjalan di Vercel"}
+
+# Tambahkan ini untuk Vercel
+handler = app
 
 # Dependency
 def get_db():
